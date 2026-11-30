@@ -82,7 +82,7 @@ module "transfer_service_task_policy" {
       account_id                         = data.aws_caller_identity.current.account_id, environment = local.environment,
       tdr_transfer_errors_s3_bucket_name = local.tdr_transfer_errors_s3_bucket_name,
       consignment_export_bucket_name     = "tdr-consignment-export-${local.environment}",
-      external_event_queue_arn           = local.event_handling_count > 0 ? module.external_event_handling_sqs_queue[0].sqs_arn : "arn:aws:sqs:${local.region}:${data.aws_caller_identity.current.account_id}:${local.sqs_name}",
+      external_event_queue_arn           = local.event_handling_count == 0 ? "arn:aws:sqs:${local.region}:${data.aws_caller_identity.current.account_id}:${local.sqs_name}" : module.external_event_handling_sqs_queue[0].sqs_arn,
       kms_arn                            = module.s3_internal_kms_key.kms_key_arn
   })
 }
@@ -198,7 +198,7 @@ module "transfer_service_ecs_task" {
       user_read_client_secret                       = local.keycloak_tdr_read_client_secret_name
       user_read_client_id                           = local.keycloak_user_read_client_id
       aggregate_processing_queue_url                = module.aggregate_processing_sqs_queue[0].sqs_queue_url
-      external_event_handling_queue_url             = local.event_handling_count > 0 ? module.external_event_handling_sqs_queue[0].sqs_queue_url : "https://sqs.${local.region}.amazonaws.com/${data.aws_caller_identity.current.account_id}/${local.sqs_name}"
+      external_event_handling_queue_url             = local.event_handling_count == 0 ? "https://sqs.${local.region}.amazonaws.com/${data.aws_caller_identity.current.account_id}/${local.sqs_name}" : module.external_event_handling_sqs_queue[0].sqs_queue_url
       s3_acl_header_value                           = module.s3_put_request_header_acl_ssm_parameter.params[local.s3_put_request_header_acl_parameter].value
       s3_if_none_match_header_value                 = module.s3_put_request_header_if_none_match_ssm_parameter.params[local.s3_put_request_header_if_none_match_parameter].value
       block_api_documentation                       = local.block_api_documentation
