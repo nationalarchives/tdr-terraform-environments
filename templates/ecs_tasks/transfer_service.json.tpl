@@ -107,8 +107,20 @@
         "value": "${block_service_endpoints}"
       },
       {
+        "name": "BLOCK_INGEST_COMPLETE",
+        "value": "${block_ingest_complete}"
+      },
+      {
         "name": "BLOCK_TDR_CUSTOM_TAGS",
         "value": "${block_tdr_custom_tags}"
+      },
+      {
+        "name": "DR2_INGEST_TAG_KEY",
+        "value": "${dr2_ingest_tag_key}"
+      },
+      {
+        "name": "DR2_INGEST_TAG_VALUE",
+        "value": "${dr2_ingest_tag_value}"
       },
       {
         "name": "LOG_HEADERS",
