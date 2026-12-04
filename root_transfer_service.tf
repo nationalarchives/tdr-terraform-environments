@@ -17,7 +17,7 @@ locals {
   # Feature Access Blocks (FAB)
   block_api_documentation   = local.is_lower_environment ? false : true
   block_service_endpoints   = false
-  block_ingest_complete     = false
+  block_ingest_complete     = local.environment == "prod" ? true : false
   block_tdr_custom_tags     = local.is_lower_environment ? false : true
   block_check_record_exists = local.environment == "prod" ? true : false
 
