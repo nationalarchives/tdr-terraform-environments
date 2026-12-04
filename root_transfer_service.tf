@@ -17,6 +17,7 @@ locals {
   # Feature Access Blocks (FAB)
   block_api_documentation   = local.is_lower_environment ? false : true
   block_service_endpoints   = false
+  block_ingest_complete     = local.environment == "prod" ? true : false
   block_tdr_custom_tags     = local.is_lower_environment ? false : true
   block_check_record_exists = local.environment == "prod" ? true : false
 
@@ -204,7 +205,10 @@ module "transfer_service_ecs_task" {
       s3_if_none_match_header_value                 = module.s3_put_request_header_if_none_match_ssm_parameter.params[local.s3_put_request_header_if_none_match_parameter].value
       block_api_documentation                       = local.block_api_documentation
       block_service_endpoints                       = local.block_service_endpoints
+      block_ingest_complete                         = local.block_ingest_complete
       block_tdr_custom_tags                         = local.block_tdr_custom_tags
+      dr2_ingest_tag_key                            = local.object_tag_dr2_ingest_key
+      dr2_ingest_tag_value                          = local.object_tag_dr2_ingest_value_complete
       log_body                                      = false
       log_headers                                   = false
       ignore_site_name_bodies                       = local.ignore_site_name_bodies
