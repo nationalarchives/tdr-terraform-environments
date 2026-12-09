@@ -118,7 +118,7 @@ module "statuses" {
   handler                          = "uk.gov.nationalarchives.Lambda::run"
   reserved_concurrency             = -1
   timeout_seconds                  = contains(["staging", "prod"], local.environment) ? 900 : 30
-  memory_size                      = contains(["staging", "prod"], local.environment) ? 4096 : 1024
+  memory_size                      = contains(["staging", "prod"], local.environment) ? 8192 : 1024
   cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
   policies = {
     "TDRStatusesLambdaPolicy${title(local.environment)}" = templatefile("./templates/iam_policy/lambda_statuses_policy.json.tpl", {
