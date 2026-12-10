@@ -329,6 +329,7 @@ module "frontend_alb" {
   alb_log_bucket        = module.alb_logs_s3.s3_bucket_id
   alb_security_group_id = module.frontend.alb_security_group_id
   alb_target_group_port = 9000
+  alb_target_group_protocol = "HTTPS"
   alb_target_type       = "ip"
   certificate_arn       = module.frontend_certificate.certificate_arn
   # The front end returns 308 for any non https requests and the health checks are not https. The play app needs to be running to return 308 so this still works as a health check.
