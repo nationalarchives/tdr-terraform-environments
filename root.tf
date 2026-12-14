@@ -109,8 +109,8 @@ module "frontend" {
   block_file_checks_failure_v2     = local.block_file_checks_failure_v2
   block_connector_sharepoint_pages = local.block_connector_sharepoint_pages
   internal_s3_kms_keys             = jsonencode([module.s3_internal_kms_key.kms_key_arn])
-  draft_metadata_s3_bucket_name    = local.draft_metadata_s3_bucket_name
-  transfer_errors_s3_bucket_name   = local.transfer_errors_s3_bucket_name
+  draft_metadata_s3_bucket_name    = module.draft_metadata_bucket.s3_bucket_name
+  transfer_errors_s3_bucket_name   = module.tdr_transfer_errors_s3_bucket[0].s3_bucket_name
   notification_sns_topic_arn       = module.notifications_topic.sns_arn
   encryption_kms_key_arn           = module.encryption_key.kms_key_arn
   aws_guardduty_ecr_arn            = local.aws_guardduty_ecr_arn
@@ -580,8 +580,8 @@ module "export_step_function" {
     sns_topic                      = module.notifications_topic.sns_arn,
     platform_version               = "1.4.0"
     max_attempts                   = 2,
-    export_output_bucket           = local.flat_format_bucket_name
-    export_output_judgment_bucket  = local.flat_format_judgment_bucket_name
+    export_output_bucket           = module.flat_format_export_bucket.s3_bucket_name
+    export_output_judgment_bucket  = module.flat_format_export_bucket_judgment.s3_bucket_name
     bagit_export_bucket            = module.export_bucket.s3_bucket_name
     bagit_export_judgment_bucket   = module.export_bucket_judgment.s3_bucket_name
     consignment_api_url            = module.consignment_api.api_url

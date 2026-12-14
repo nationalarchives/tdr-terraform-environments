@@ -8,7 +8,7 @@
 resource "aws_cloudwatch_metric_alarm" "tdr_alarms_s3_object_put_quarantine" {
   count             = local.environment == "prod" ? 1 : 0
   alarm_description = "This alarm fires when an object has been put into the bucket"
-  alarm_name        = format("AWS/S3 Object Put in tdr-upload-files-quarantine-%s", local.environment)
+  alarm_name        = format("AWS/S3 Object Put in tdr-uf-quarantine-%s", local.environment)
 
   metric_query {
     account_id  = data.aws_caller_identity.current.id
@@ -21,7 +21,7 @@ resource "aws_cloudwatch_metric_alarm" "tdr_alarms_s3_object_put_quarantine" {
       stat        = "Sum"
       period      = 60
       dimensions = {
-        BucketName = format("tdr-upload-files-quarantine-%s", local.environment)
+        BucketName = module.upload_bucket_quarantine.s3_bucket_name
         FilterId   = "EntireBucket"
       }
     }

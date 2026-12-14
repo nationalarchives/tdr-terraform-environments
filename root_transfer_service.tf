@@ -82,8 +82,8 @@ module "transfer_service_task_policy" {
   policy_string = templatefile(
     "${path.module}/templates/iam_policy/transfer_service_ecs_task_policy.json.tpl", {
       account_id                         = data.aws_caller_identity.current.account_id, environment = local.environment,
-      tdr_transfer_errors_s3_bucket_name = local.tdr_transfer_errors_s3_bucket_name,
-      consignment_export_bucket_name     = "tdr-consignment-export-${local.environment}",
+      tdr_transfer_errors_s3_bucket_name = module.tdr_transfer_errors_s3_bucket[0].s3_bucket_name,
+      consignment_export_bucket_name     = module.export_bucket.s3_bucket_name,
       external_event_queue_arn           = try(module.external_event_handling_sqs_queue[0].sqs_arn, "arn:aws:sqs:${local.region}:${data.aws_caller_identity.current.account_id}:${local.sqs_name}"),
       kms_arn                            = module.s3_internal_kms_key.kms_key_arn
   })
@@ -185,7 +185,7 @@ module "transfer_service_ecs_task" {
       records_upload_bucket_name                    = module.upload_file_cloudfront_dirty_s3.s3_bucket_name
       metadata_upload_bucket_arn                    = module.upload_file_cloudfront_dirty_s3.s3_bucket_arn
       metadata_upload_bucket_name                   = module.upload_file_cloudfront_dirty_s3.s3_bucket_name
-      transfer_error_bucket_name                    = local.tdr_transfer_errors_s3_bucket_name
+      transfer_error_bucket_name                    = module.tdr_transfer_errors_s3_bucket[0].s3_bucket_name,
       consignment_export_bucket_name                = module.export_bucket.s3_bucket_name
       auth_url                                      = local.keycloak_auth_url
       consignment_api_url                           = module.consignment_api.api_url
@@ -252,9 +252,9 @@ module "aggregate_processing_lambda" {
     "TDRAggregateProcessingLambdaPolicy${title(local.environment)}" = templatefile("./templates/iam_policy/aggregate_processing_lambda_policy.json.tpl", {
       function_name              = local.aggregate_processing_function_name
       account_id                 = var.tdr_account_number
-      dirty_upload_bucket_name   = local.upload_files_cloudfront_dirty_bucket_name
-      draft_metadata_bucket_name = local.draft_metadata_s3_bucket_name
-      transfer_error_bucket_name = local.tdr_transfer_errors_s3_bucket_name
+      dirty_upload_bucket_name   = module.upload_file_cloudfront_dirty_s3.s3_bucket_name
+      draft_metadata_bucket_name = module.draft_metadata_bucket.s3_bucket_name
+      transfer_error_bucket_name = module.tdr_transfer_errors_s3_bucket[0].s3_bucket_name
       auth_client_secret_path    = local.keycloak_tdr_transfer_service_secret_name
       read_client_secret_path    = local.keycloak_tdr_read_client_secret_name
       sqs_queue_name             = local.aggregate_processing_function_name
@@ -273,8 +273,8 @@ module "aggregate_processing_lambda" {
     METADATA_CHECKS_ARN             = module.draft_metadata_checks.step_function_arn
     NOTIFICATIONS_TOPIC_ARN         = module.notifications_topic.sns_arn
     KEYCLOAK_READ_AUTH_SECRET_PATH  = local.keycloak_tdr_read_client_secret_name
-    DRAFT_METADATA_BUCKET_NAME      = local.draft_metadata_s3_bucket_name
-    TRANSFER_ERROR_BUCKET_NAME      = local.tdr_transfer_errors_s3_bucket_name
+    DRAFT_METADATA_BUCKET_NAME      = module.draft_metadata_bucket.s3_bucket_name
+    TRANSFER_ERROR_BUCKET_NAME      = module.tdr_transfer_errors_s3_bucket[0].s3_bucket_name
     MALWARE_SCAN_TAG_KEY            = local.scan_complete_tag_key
     MALWARE_SCAN_THREAT_FOUND_VALUE = local.scan_complete_threat_found_value
     MAX_INDIVIDUAL_FILE_SIZE_MB     = local.capacity_limit_max_individual_file_size_mb
