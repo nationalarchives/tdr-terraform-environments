@@ -707,8 +707,10 @@ module "notification_lambda" {
     subnet_ids         = module.shared_vpc.private_backend_checks_subnets
     security_group_ids = [module.outbound_only_security_group.security_group_id]
   }
-  depends_on                       = [module.keycloak_ssm_parameters]
-  cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  consignment_export_bucket_name           = module.export_bucket.s3_bucket_name
+  consignment_export_bucket_judgement_name = module.export_bucket_judgment.s3_bucket_name
+  depends_on                               = [module.keycloak_ssm_parameters]
+  cloudwatch_log_retention_in_days         = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
 }
 
 module "tdr_public_nacl" {
