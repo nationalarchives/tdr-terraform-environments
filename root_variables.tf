@@ -36,3 +36,8 @@ variable "bucket_logs_lifecycle_rules" {
   default     = []
 }
 
+variable "keycloak_users_api_use_placeholder_body" {
+  description = "Use placeholder body"
+  type        = bool
+  default     = false
+}
