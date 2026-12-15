@@ -129,43 +129,43 @@ module "frontend" {
 }
 
 module "alb_logs_s3" {
-  source          = "./tdr-terraform-modules/s3"
-  project         = var.project
-  function        = "alb-logs"
-  access_logs     = false
-  bucket_policy   = "alb_logging_euwest2"
-  common_tags     = local.common_tags
-  lifecycle_rules = local.cloudfront_logs_lifesycle_rules
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  function                       = "alb-logs"
+  access_logs                    = false
+  bucket_policy                  = "alb_logging_euwest2"
+  common_tags                    = local.common_tags
+  lifecycle_rules                = local.cloudfront_logs_lifesycle_rules
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "upload_bucket" {
-  source                     = "./tdr-terraform-modules/s3"
-  project                    = var.project
-  function                   = "upload-files"
-  bucket_key_enabled         = local.internal_bucket_key_enabled
-  kms_key_id                 = local.internal_s3_encryption_key_arn
-  common_tags                = local.common_tags
-  lifecycle_rules            = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
-  log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
-  aws_backup_local_role_arn  = local.aws_back_up_local_role
-  s3_bucket_additional_tags  = local.aws_back_up_tags
-  enable_request_metrics_all = local.environment == "prod"
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  function                       = "upload-files"
+  bucket_key_enabled             = local.internal_bucket_key_enabled
+  kms_key_id                     = local.internal_s3_encryption_key_arn
+  common_tags                    = local.common_tags
+  lifecycle_rules                = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
+  log_bucket_lifecycle_rules     = local.bucket_logs_lifecycle_rules
+  aws_backup_local_role_arn      = local.aws_back_up_local_role
+  s3_bucket_additional_tags      = local.aws_back_up_tags
+  enable_request_metrics_all     = local.environment == "prod"
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "upload_bucket_quarantine" {
-  source                     = "./tdr-terraform-modules/s3"
-  project                    = var.project
-  function                   = "upload-files-quarantine"
-  bucket_key_enabled         = local.internal_bucket_key_enabled
-  kms_key_id                 = local.internal_s3_encryption_key_arn
-  common_tags                = local.common_tags
-  lifecycle_rules            = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
-  log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
-  aws_backup_local_role_arn  = local.aws_back_up_local_role
-  s3_bucket_additional_tags  = local.aws_back_up_tags
-  enable_request_metrics_all = true
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  function                       = "upload-files-quarantine"
+  bucket_key_enabled             = local.internal_bucket_key_enabled
+  kms_key_id                     = local.internal_s3_encryption_key_arn
+  common_tags                    = local.common_tags
+  lifecycle_rules                = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
+  log_bucket_lifecycle_rules     = local.bucket_logs_lifecycle_rules
+  aws_backup_local_role_arn      = local.aws_back_up_local_role
+  s3_bucket_additional_tags      = local.aws_back_up_tags
+  enable_request_metrics_all     = true
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
@@ -210,34 +210,34 @@ module "cloudfront_waf_prod" {
 }
 
 module "upload_file_cloudfront_dirty_s3" {
-  source                        = "./tdr-terraform-modules/s3"
-  project                       = var.project
-  function                      = "upload-files-cloudfront-dirty"
-  bucket_key_enabled            = local.upload_dirty_bucket_key_enabled
-  kms_key_id                    = local.upload_dirty_s3_encryption_key_arn
-  common_tags                   = local.common_tags
-  cors_urls                     = local.upload_cors_urls
-  bucket_policy                 = "cloudfront_origin"
-  abort_incomplete_uploads      = true
-  cloudfront_distribution_arns  = [module.cloudfront_upload.cloudfront_arn]
-  lifecycle_rules               = local.dirty_bucket_lifecycle_rules
-  log_bucket_lifecycle_rules    = local.bucket_logs_lifecycle_rules
-  aws_backup_local_role_arn     = local.aws_back_up_local_role
-  s3_bucket_additional_tags     = local.aws_back_up_tags
-  bucket_owner_object_ownership = true
-  enable_request_metrics_all    = local.environment == "prod"
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  function                       = "upload-files-cloudfront-dirty"
+  bucket_key_enabled             = local.upload_dirty_bucket_key_enabled
+  kms_key_id                     = local.upload_dirty_s3_encryption_key_arn
+  common_tags                    = local.common_tags
+  cors_urls                      = local.upload_cors_urls
+  bucket_policy                  = "cloudfront_origin"
+  abort_incomplete_uploads       = true
+  cloudfront_distribution_arns   = [module.cloudfront_upload.cloudfront_arn]
+  lifecycle_rules                = local.dirty_bucket_lifecycle_rules
+  log_bucket_lifecycle_rules     = local.bucket_logs_lifecycle_rules
+  aws_backup_local_role_arn      = local.aws_back_up_local_role
+  s3_bucket_additional_tags      = local.aws_back_up_tags
+  bucket_owner_object_ownership  = true
+  enable_request_metrics_all     = local.environment == "prod"
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "upload_file_cloudfront_logs" {
-  source                       = "./tdr-terraform-modules/s3"
-  project                      = var.project
-  function                     = "upload-cloudfront-logs"
-  common_tags                  = local.common_tags
-  bucket_policy                = "upload_cloudfront_logs"
-  aws_logs_delivery_account_id = local.aws_logs_delivery_account_id
-  access_logs                  = false
-  lifecycle_rules              = local.bucket_logs_lifecycle_rules
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  function                       = "upload-cloudfront-logs"
+  common_tags                    = local.common_tags
+  bucket_policy                  = "upload_cloudfront_logs"
+  aws_logs_delivery_account_id   = local.aws_logs_delivery_account_id
+  access_logs                    = false
+  lifecycle_rules                = local.bucket_logs_lifecycle_rules
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
@@ -400,12 +400,12 @@ module "waf_prod" {
 }
 
 module "backend_lambda_function_bucket" {
-  source                     = "./tdr-terraform-modules/s3"
-  common_tags                = local.common_tags
-  function                   = "backend-checks"
-  project                    = var.project
-  lifecycle_rules            = local.backend_checks_results_bucket_lifecycle_rules
-  log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
+  source                         = "./tdr-terraform-modules/s3"
+  common_tags                    = local.common_tags
+  function                       = "backend-checks"
+  project                        = var.project
+  lifecycle_rules                = local.backend_checks_results_bucket_lifecycle_rules
+  log_bucket_lifecycle_rules     = local.bucket_logs_lifecycle_rules
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
@@ -660,35 +660,35 @@ module "external_sns_notifications_topic" {
 }
 
 module "export_bucket" {
-  source                     = "./tdr-terraform-modules/s3"
-  project                    = var.project
-  function                   = "consignment-export"
-  common_tags                = local.common_tags
-  kms_key_id                 = module.s3_external_kms_key.kms_key_arn
-  bucket_key_enabled         = true
-  read_access_role_arns      = local.standard_export_bucket_read_access_roles
-  bucket_policy              = "export_bucket"
-  s3_bucket_additional_tags  = local.aws_back_up_tags
-  aws_backup_local_role_arn  = local.aws_back_up_local_role
-  lifecycle_rules            = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
-  log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
-  enable_request_metrics_all = local.environment == "prod"
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  function                       = "consignment-export"
+  common_tags                    = local.common_tags
+  kms_key_id                     = module.s3_external_kms_key.kms_key_arn
+  bucket_key_enabled             = true
+  read_access_role_arns          = local.standard_export_bucket_read_access_roles
+  bucket_policy                  = "export_bucket"
+  s3_bucket_additional_tags      = local.aws_back_up_tags
+  aws_backup_local_role_arn      = local.aws_back_up_local_role
+  lifecycle_rules                = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
+  log_bucket_lifecycle_rules     = local.bucket_logs_lifecycle_rules
+  enable_request_metrics_all     = local.environment == "prod"
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "export_bucket_judgment" {
-  source                     = "./tdr-terraform-modules/s3"
-  project                    = var.project
-  function                   = "consignment-export-judgment"
-  common_tags                = local.common_tags
-  kms_key_id                 = module.s3_external_kms_key.kms_key_arn
-  bucket_key_enabled         = true
-  read_access_role_arns      = local.judgment_export_bucket_read_access_roles
-  bucket_policy              = "export_bucket"
-  lifecycle_rules            = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
-  s3_bucket_additional_tags  = local.aws_back_up_tags
-  aws_backup_local_role_arn  = local.aws_back_up_local_role
-  enable_request_metrics_all = local.environment == "prod"
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  function                       = "consignment-export-judgment"
+  common_tags                    = local.common_tags
+  kms_key_id                     = module.s3_external_kms_key.kms_key_arn
+  bucket_key_enabled             = true
+  read_access_role_arns          = local.judgment_export_bucket_read_access_roles
+  bucket_policy                  = "export_bucket"
+  lifecycle_rules                = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
+  s3_bucket_additional_tags      = local.aws_back_up_tags
+  aws_backup_local_role_arn      = local.aws_back_up_local_role
+  enable_request_metrics_all     = local.environment == "prod"
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
@@ -756,11 +756,11 @@ module "tdr_default_nacl" {
 }
 
 module "athena_s3" {
-  source      = "./tdr-terraform-modules/s3"
-  project     = var.project
-  common_tags = local.common_tags
-  function    = "athena"
-  access_logs = false
+  source                         = "./tdr-terraform-modules/s3"
+  project                        = var.project
+  common_tags                    = local.common_tags
+  function                       = "athena"
+  access_logs                    = false
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
@@ -897,13 +897,13 @@ moved {
 
 
 module "create_bulk_users_bucket" {
-  source                     = "./tdr-terraform-modules/s3"
-  common_tags                = local.common_tags
-  function                   = "create-bulk-keycloak-users"
-  project                    = var.project
-  lambda_notification        = true
-  lambda_arn                 = module.create_keycloak_users_s3_lambda.create_keycloak_users_s3_lambda_arn
-  log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
+  source                         = "./tdr-terraform-modules/s3"
+  common_tags                    = local.common_tags
+  function                       = "create-bulk-keycloak-users"
+  project                        = var.project
+  lambda_notification            = true
+  lambda_arn                     = module.create_keycloak_users_s3_lambda.create_keycloak_users_s3_lambda_arn
+  log_bucket_lifecycle_rules     = local.bucket_logs_lifecycle_rules
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
@@ -965,10 +965,10 @@ module "shield_response_team_role" {
 }
 
 module "shield_response_s3_bucket" {
-  source      = "./tdr-terraform-modules/s3"
-  common_tags = local.common_tags
-  function    = "shield-team-information"
-  project     = var.project
+  source                         = "./tdr-terraform-modules/s3"
+  common_tags                    = local.common_tags
+  function                       = "shield-team-information"
+  project                        = var.project
   use_account_regional_namespace = var.create_account_regional_buckets
 }
 
