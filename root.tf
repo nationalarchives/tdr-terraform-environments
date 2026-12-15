@@ -136,6 +136,7 @@ module "alb_logs_s3" {
   bucket_policy   = "alb_logging_euwest2"
   common_tags     = local.common_tags
   lifecycle_rules = local.cloudfront_logs_lifesycle_rules
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "upload_bucket" {
@@ -150,6 +151,7 @@ module "upload_bucket" {
   aws_backup_local_role_arn  = local.aws_back_up_local_role
   s3_bucket_additional_tags  = local.aws_back_up_tags
   enable_request_metrics_all = local.environment == "prod"
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "upload_bucket_quarantine" {
@@ -164,6 +166,7 @@ module "upload_bucket_quarantine" {
   aws_backup_local_role_arn  = local.aws_back_up_local_role
   s3_bucket_additional_tags  = local.aws_back_up_tags
   enable_request_metrics_all = true
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "cloudfront_waf_non_prod" {
@@ -223,6 +226,7 @@ module "upload_file_cloudfront_dirty_s3" {
   s3_bucket_additional_tags     = local.aws_back_up_tags
   bucket_owner_object_ownership = true
   enable_request_metrics_all    = local.environment == "prod"
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "upload_file_cloudfront_logs" {
@@ -234,6 +238,7 @@ module "upload_file_cloudfront_logs" {
   aws_logs_delivery_account_id = local.aws_logs_delivery_account_id
   access_logs                  = false
   lifecycle_rules              = local.bucket_logs_lifecycle_rules
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "cloudfront_upload" {
@@ -401,6 +406,7 @@ module "backend_lambda_function_bucket" {
   project                    = var.project
   lifecycle_rules            = local.backend_checks_results_bucket_lifecycle_rules
   log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "create_db_users_lambda" {
@@ -613,13 +619,14 @@ module "flat_format_export_bucket" {
   kms_key_arn = module.s3_external_kms_key.kms_key_arn
   common_tags = local.common_tags
   bucket_policy = templatefile("${path.module}/templates/s3/allow_read_access.json.tpl", {
-    bucket_name           = local.flat_format_bucket_name
+    bucket_name           = local.namespaced_flat_format_bucket_name
     read_access_roles     = [local.dr2_copy_files_role]
     aws_backup_local_role = local.aws_back_up_local_role
   })
-  lifecycle_rules                = local.environment == "prod" ? [] : local.background_clean_up_lifecycle_rules
-  s3_data_bucket_additional_tags = local.aws_back_up_tags
-  enable_request_metrics_all     = local.environment == "prod"
+  lifecycle_rules                 = local.environment == "prod" ? [] : local.background_clean_up_lifecycle_rules
+  s3_data_bucket_additional_tags  = local.aws_back_up_tags
+  enable_request_metrics_all      = local.environment == "prod"
+  create_account_regional_buckets = var.create_account_regional_buckets
 }
 
 module "flat_format_export_bucket_judgment" {
@@ -628,13 +635,14 @@ module "flat_format_export_bucket_judgment" {
   kms_key_arn = module.s3_external_kms_key.kms_key_arn
   common_tags = local.common_tags
   bucket_policy = templatefile("${path.module}/templates/s3/allow_read_access.json.tpl", {
-    bucket_name           = local.flat_format_judgment_bucket_name
+    bucket_name           = local.namespaced_flat_format_judgment_bucket_name
     read_access_roles     = [local.dr2_copy_files_role]
     aws_backup_local_role = local.aws_back_up_local_role
   })
-  lifecycle_rules                = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
-  s3_data_bucket_additional_tags = local.aws_back_up_tags
-  enable_request_metrics_all     = local.environment == "prod"
+  lifecycle_rules                 = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
+  s3_data_bucket_additional_tags  = local.aws_back_up_tags
+  enable_request_metrics_all      = local.environment == "prod"
+  create_account_regional_buckets = var.create_account_regional_buckets
 }
 
 module "external_sns_notifications_topic" {
@@ -665,6 +673,7 @@ module "export_bucket" {
   lifecycle_rules            = local.environment == "prod" ? [] : local.non_prod_default_bucket_lifecycle_rules
   log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
   enable_request_metrics_all = local.environment == "prod"
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "export_bucket_judgment" {
@@ -680,6 +689,7 @@ module "export_bucket_judgment" {
   s3_bucket_additional_tags  = local.aws_back_up_tags
   aws_backup_local_role_arn  = local.aws_back_up_local_role
   enable_request_metrics_all = local.environment == "prod"
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "notifications_topic" {
@@ -751,6 +761,7 @@ module "athena_s3" {
   common_tags = local.common_tags
   function    = "athena"
   access_logs = false
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "athena" {
@@ -893,6 +904,7 @@ module "create_bulk_users_bucket" {
   lambda_notification        = true
   lambda_arn                 = module.create_keycloak_users_s3_lambda.create_keycloak_users_s3_lambda_arn
   log_bucket_lifecycle_rules = local.bucket_logs_lifecycle_rules
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "rotate_keycloak_secrets_lambda" {
@@ -957,6 +969,7 @@ module "shield_response_s3_bucket" {
   common_tags = local.common_tags
   function    = "shield-team-information"
   project     = var.project
+  use_account_regional_namespace = var.create_account_regional_buckets
 }
 
 module "api_database_security_group" {
