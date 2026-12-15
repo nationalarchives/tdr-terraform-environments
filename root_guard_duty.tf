@@ -49,8 +49,45 @@ module "aws_guard_duty_s3_malware_scan_threat_found_event" {
     scan_result_status = local.scan_complete_threat_found_value
   })
   event_target_arns = {
-    "disable_inactive_judgment_users_target" = module.inactive_keycloak_users_lambda.lambda_arn
+    "sns_target" = module.notifications_topic.sns_arn
   }
   rule_name        = "guard-duty-s3-malware-threat-found"
   rule_description = "Notify threat found Guard Duty S3 malware scan"
+}
+
+module "aws_guard_duty_s3_malware_scan_unsupported_log_group" {
+  source            = "./tdr-terraform-modules/cloudwatch_logs"
+  name              = "/aws/events/guardduty-unsupported"
+  retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention[local.environment].lambda
+  common_tags       = local.common_tags
+}
+
+resource "aws_cloudwatch_log_resource_policy" "guard_duty_s3_malware_scan_unsupported" {
+  policy_name = "guard-duty-s3-malware-scan-unsupported"
+  policy_document = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = {
+        Service = ["events.amazonaws.com", "delivery.logs.amazonaws.com"]
+      }
+      Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+      Resource = "${module.aws_guard_duty_s3_malware_scan_unsupported_log_group.log_group_arn}:*"
+    }]
+  })
+}
+
+module "aws_guard_duty_s3_malware_scan_unsupported_event" {
+  source = "./da-terraform-modules/cloudwatch_events"
+  event_pattern = templatefile("${path.module}/templates/guard_duty/guard_duty_s3_malware_scan_pattern.json.tpl", {
+    bucket_names       = local.malware_scan_bucket_enabled_names
+    scan_result_status = "UNSUPPORTED"
+  })
+  event_target_arns = {
+    "guard_duty_unsupported_log_target" = module.aws_guard_duty_s3_malware_scan_unsupported_log_group.log_group_arn
+  }
+  rule_name        = "guard-duty-s3-malware-unsupported"
+  rule_description = "Log unsupported GuardDuty S3 malware scans"
+
+  depends_on = [aws_cloudwatch_log_resource_policy.guard_duty_s3_malware_scan_unsupported]
 }
