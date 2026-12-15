@@ -252,7 +252,7 @@ module "aggregate_processing_lambda" {
     "TDRAggregateProcessingLambdaPolicy${title(local.environment)}" = templatefile("./templates/iam_policy/aggregate_processing_lambda_policy.json.tpl", {
       function_name              = local.aggregate_processing_function_name
       account_id                 = var.tdr_account_number
-      dirty_upload_bucket_name   = local.upload_files_cloudfront_dirty_bucket_name
+      dirty_upload_bucket_name   = local.namespaced_upload_files_cloudfront_dirty_bucket_name
       draft_metadata_bucket_name = local.draft_metadata_s3_bucket_name
       transfer_error_bucket_name = local.tdr_transfer_errors_s3_bucket_name
       auth_client_secret_path    = local.keycloak_tdr_transfer_service_secret_name
@@ -304,12 +304,13 @@ module "aggregate_processing_sqs_queue" {
 }
 
 module "tdr_transfer_errors_s3_bucket" {
-  count                       = local.transfer_service_count
-  source                      = "./da-terraform-modules/s3"
-  bucket_name                 = local.tdr_transfer_errors_s3_bucket_name
-  common_tags                 = local.common_tags
-  kms_key_arn                 = module.s3_internal_kms_key.kms_key_arn
-  log_bucket_lifecycle_rules  = local.bucket_logs_lifecycle_rules
-  enable_log_bucket_lifecycle = true
-  enable_request_metrics_all  = local.environment == "prod"
+  count                           = local.transfer_service_count
+  source                          = "./da-terraform-modules/s3"
+  bucket_name                     = local.tdr_transfer_errors_s3_bucket_name
+  common_tags                     = local.common_tags
+  kms_key_arn                     = module.s3_internal_kms_key.kms_key_arn
+  log_bucket_lifecycle_rules      = local.bucket_logs_lifecycle_rules
+  enable_log_bucket_lifecycle     = true
+  enable_request_metrics_all      = local.environment == "prod"
+  create_account_regional_buckets = var.create_account_regional_buckets
 }

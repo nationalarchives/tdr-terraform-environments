@@ -58,12 +58,13 @@ module "draft_metadata_checks_lambda" {
 }
 
 module "draft_metadata_bucket" {
-  source                      = "./da-terraform-modules/s3"
-  bucket_name                 = local.draft_metadata_s3_bucket_name
-  common_tags                 = local.common_tags
-  kms_key_arn                 = module.s3_internal_kms_key.kms_key_arn
-  log_bucket_lifecycle_rules  = local.bucket_logs_lifecycle_rules
-  enable_log_bucket_lifecycle = true
+  source                          = "./da-terraform-modules/s3"
+  bucket_name                     = local.draft_metadata_s3_bucket_name
+  common_tags                     = local.common_tags
+  kms_key_arn                     = module.s3_internal_kms_key.kms_key_arn
+  log_bucket_lifecycle_rules      = local.bucket_logs_lifecycle_rules
+  enable_log_bucket_lifecycle     = true
+  create_account_regional_buckets = var.create_account_regional_buckets
 }
 
 data "aws_ssm_parameter" "draft_metadata_keycloak_secret" {
@@ -107,7 +108,7 @@ resource "aws_iam_policy" "draft_metadata_checks_policy" {
       module.draft_metadata_persistence_lambda.lambda_arn
     ]),
     draft_metadata_bucket = local.draft_metadata_s3_bucket_name
-    quarantine_bucket     = local.upload_files_quarantine_bucket_name
+    quarantine_bucket     = local.namespaced_upload_files_quarantine_bucket_name
     s3_kms_key_arn        = module.s3_internal_kms_key.kms_key_arn
     sns_kms_key_arn       = module.encryption_key.kms_key_arn
     account_id            = data.aws_caller_identity.current.account_id
@@ -138,7 +139,7 @@ module "draft_metadata_checks" {
     persistence_lambda_arn         = module.draft_metadata_persistence_lambda.lambda_arn,
     draft_metadata_bucket          = local.draft_metadata_s3_bucket_name
     wait_time_seconds              = local.retry_check_scan_result_delay_seconds
-    quarantine_bucket              = local.upload_files_quarantine_bucket_name
+    quarantine_bucket              = local.namespaced_upload_files_quarantine_bucket_name
     scan_complete_tag_key          = local.scan_complete_tag_key
     threat_found_value             = local.scan_complete_threat_found_value
     threat_clear_value             = local.scan_complete_threat_clear_value
