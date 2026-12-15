@@ -20,7 +20,7 @@ module "file_upload_data" {
   policies = {
     "TDRFileUploadDataLambdaPolicy${title(local.environment)}" = templatefile("./templates/iam_policy/lambda_s3_policy.json.tpl", {
       function_name              = local.file_upload_data_function_name,
-      bucket_name                = local.namespaced_upload_files_cloudfront_dirty_bucket_name
+      bucket_name                = module.upload_file_cloudfront_dirty_s3.s3_bucket_name
       account_id                 = data.aws_caller_identity.current.account_id,
       parameter_name             = local.keycloak_backend_checks_secret_name
       backend_checks_bucket_name = module.backend_lambda_function_bucket.s3_bucket_name
@@ -35,9 +35,9 @@ module "file_upload_data" {
     AUTH_URL                      = local.keycloak_auth_url
     CLIENT_ID                     = local.keycloak_backend-checks_client_id
     CLIENT_SECRET_PATH            = local.keycloak_backend_checks_secret_name
-    BUCKET_NAME                   = local.namespaced_upload_files_cloudfront_dirty_bucket_name
-    QUARANTINE_BUCKET_NAME        = local.namespaced_upload_files_quarantine_bucket_name
-    CLEAN_DESTINATION_BUCKET_NAME = local.namespaced_upload_files_bucket_name
+    BUCKET_NAME                   = module.upload_file_cloudfront_dirty_s3.s3_bucket_name
+    QUARANTINE_BUCKET_NAME        = module.upload_bucket_quarantine.s3_bucket_name
+    CLEAN_DESTINATION_BUCKET_NAME = module.upload_bucket.s3_bucket_name
     BACKEND_CHECKS_BUCKET_NAME    = module.backend_lambda_function_bucket.s3_bucket_name
   }
   vpc_config = [
@@ -198,7 +198,7 @@ module "file_checks" {
       dirty_bucket          = module.upload_file_cloudfront_dirty_s3.s3_bucket_name
       upload_bucket         = module.upload_bucket.s3_bucket_name
       quarantine_bucket     = module.upload_bucket_quarantine.s3_bucket_name
-      draft_metadata_bucket = local.draft_metadata_s3_bucket_name
+      draft_metadata_bucket = module.draft_metadata_bucket.s3_bucket_name
       s3_file_system_arn    = aws_s3files_file_system.file_checks_s3_files.arn
       decryption_keys       = jsonencode([module.s3_upload_kms_key.kms_key_arn])
       encryption_keys       = jsonencode([module.s3_internal_kms_key.kms_key_arn])

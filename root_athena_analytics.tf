@@ -21,7 +21,7 @@ module "athena_reporting_results_s3" {
 module "athena_reporting_analytics" {
   source             = "./da-terraform-modules/athena"
   name               = "tdr_reporting_analytics"
-  result_bucket_name = local.athena_results_bucket_name
+  result_bucket_name = module.athena_reporting_results_s3.s3_bucket_name
   create_table_queries = {
     metadata_validation_reports = templatefile("${path.module}/templates/athena/metadata_validation_reports.sql.tpl", {
       bucket_name = local.athena_metadata_checks_database_name
