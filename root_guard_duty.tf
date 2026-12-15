@@ -67,7 +67,7 @@ resource "aws_cloudwatch_log_resource_policy" "guard_duty_s3_malware_scan_unsupp
   policy_document = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Effect    = "Allow"
+      Effect = "Allow"
       Principal = {
         Service = ["events.amazonaws.com", "delivery.logs.amazonaws.com"]
       }
