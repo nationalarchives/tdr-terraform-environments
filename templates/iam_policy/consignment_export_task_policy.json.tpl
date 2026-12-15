@@ -34,8 +34,8 @@
         "s3:ListBucket"
       ],
       "Resource": [
-        "arn:aws:s3:::tdr-upload-files-${environment}/*",
-        "arn:aws:s3:::tdr-upload-files-${environment}"
+        "arn:aws:s3:::${upload_bucket_name}/*",
+        "arn:aws:s3:::${upload_bucket_name}"
       ]
     },
     {
@@ -59,10 +59,10 @@
         "s3:PutObjectTagging"
       ],
       "Resource": [
-        "arn:aws:s3:::tdr-consignment-export-${environment}/*",
-        "arn:aws:s3:::tdr-consignment-export-${environment}",
-        "arn:aws:s3:::tdr-consignment-export-judgment-${environment}/*",
-        "arn:aws:s3:::tdr-consignment-export-judgment-${environment}",
+        "arn:aws:s3:::${consignment_export_bucket_name}/*",
+        "arn:aws:s3:::${consignment_export_bucket_name}",
+        "arn:aws:s3:::${judgement_consignment_export_bucket_name}/*",
+        "arn:aws:s3:::${judgement_consignment_export_bucket_name}",
         "arn:aws:s3:::${export_bucket_name}/*",
         "arn:aws:s3:::${export_bucket_name}",
         "arn:aws:s3:::${judgment_export_bucket_name}/*",
