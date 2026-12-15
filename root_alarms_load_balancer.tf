@@ -7,17 +7,18 @@
 # Load Balancers
 # See https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-cloudwatch-metrics.html
 locals {
-  load_balancers = [module.consignment_api_alb.alb_arn_suffix,
-    module.frontend_alb.alb_arn_suffix,
-    module.keycloak_tdr_alb.alb_arn_suffix,
-    module.transfer_service_tdr_alb[0].alb_arn_suffix
-  ]
+  load_balancers = {
+    consignment_api  = module.consignment_api_alb.alb_arn_suffix
+    frontend         = module.frontend_alb.alb_arn_suffix
+    keycloak         = module.keycloak_tdr_alb.alb_arn_suffix
+    transfer_service = module.transfer_service_tdr_alb[0].alb_arn_suffix
+  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_4xx_count" {
-  for_each          = toset(local.load_balancers)
+  for_each          = tomap(local.load_balancers)
   alarm_description = "This alarm fires when an ELB (not the target) returns a high number of 4xx errors"
-  alarm_name        = format("Muted: AWS/ApplicationELB High 4XX Count Environment=%s, LB=%s", local.environment, each.key)
+  alarm_name        = format("Muted: AWS/ApplicationELB High 4XX Count Environment=%s, LB=%s", local.environment, each.value)
 
   metric_query {
     account_id  = data.aws_caller_identity.current.id
@@ -30,7 +31,7 @@ resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_4xx_count" {
       stat        = "Sum"
       period      = 60
       dimensions = {
-        LoadBalancer = each.key
+        LoadBalancer = each.value
       }
     }
   }
@@ -44,9 +45,9 @@ resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_4xx_count" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_target_4xx_count" {
-  for_each          = toset(local.load_balancers)
+  for_each          = tomap(local.load_balancers)
   alarm_description = "This alarm fires when an ELB target returns a high number of 4xx errors"
-  alarm_name        = format("AWS/ApplicationELB High 4XX Count On Target Environment=%s, LB=%s", local.environment, each.key)
+  alarm_name        = format("AWS/ApplicationELB High 4XX Count On Target Environment=%s, LB=%s", local.environment, each.value)
 
   metric_query {
     account_id  = data.aws_caller_identity.current.id
@@ -59,7 +60,7 @@ resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_target_4xx_count" {
       stat        = "Sum"
       period      = 60
       dimensions = {
-        LoadBalancer = each.key
+        LoadBalancer = each.value
       }
     }
   }
@@ -73,9 +74,9 @@ resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_target_4xx_count" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_target_5xx_count" {
-  for_each          = toset(local.load_balancers)
+  for_each          = tomap(local.load_balancers)
   alarm_description = "This alarm fires when an ELB target returns a high number of 5xx errors"
-  alarm_name        = format("AWS/ApplicationELB High 5XX Count On Target Environment=%s, LB=%s", local.environment, each.key)
+  alarm_name        = format("AWS/ApplicationELB High 5XX Count On Target Environment=%s, LB=%s", local.environment, each.value)
 
   metric_query {
     account_id  = data.aws_caller_identity.current.id
@@ -88,7 +89,7 @@ resource "aws_cloudwatch_metric_alarm" "tdr_alarms_elb_target_5xx_count" {
       stat        = "Sum"
       period      = 60
       dimensions = {
-        LoadBalancer = each.key
+        LoadBalancer = each.value
       }
     }
   }
