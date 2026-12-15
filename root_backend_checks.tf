@@ -373,7 +373,10 @@ resource "aws_s3files_access_point" "file_checks_s3_files" {
 }
 
 resource "aws_s3files_mount_target" "file_checks_s3_files" {
-  for_each       = toset(module.shared_vpc.private_backend_checks_subnets)
+  for_each = tomap({
+    first  = module.shared_vpc.private_backend_checks_subnets[0]
+    second = module.shared_vpc.private_backend_checks_subnets[1]
+  })
   file_system_id = aws_s3files_file_system.file_checks_s3_files.id
   subnet_id      = each.value
   security_groups = [
@@ -381,6 +384,18 @@ resource "aws_s3files_mount_target" "file_checks_s3_files" {
     module.outbound_only_security_group.security_group_id
   ]
 }
+
+# Replace the placeholders with the old subnet-ID keys from the relevant
+# environment's state before uncommenting these blocks.
+# moved {
+#   from = aws_s3files_mount_target.file_checks_s3_files["<subnet-id-for-index-0>"]
+#   to   = aws_s3files_mount_target.file_checks_s3_files["first"]
+# }
+#
+# moved {
+#   from = aws_s3files_mount_target.file_checks_s3_files["<subnet-id-for-index-1>"]
+#   to   = aws_s3files_mount_target.file_checks_s3_files["second"]
+# }
 
 module "backend_checks_v2_step_function" {
   source             = "./tdr-terraform-modules/stepfunctions"
