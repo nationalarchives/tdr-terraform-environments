@@ -41,3 +41,9 @@ variable "create_account_regional_buckets" {
   type        = bool
   default     = true
 }
+
+variable "keycloak_users_api_use_placeholder_body" {
+  description = "Use placeholder body"
+  type        = bool
+  default     = false
+}

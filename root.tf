@@ -884,7 +884,7 @@ module "disable_inactive_judgment_users_scheduled_event" {
 module "create_keycloak_users_api" {
   count                            = local.environment != "prod" ? 1 : 0
   source                           = "./tdr-terraform-modules/apigatewayv2"
-  body_template                    = templatefile("${path.module}/templates/api_gateway/create_keycloak_users.json.tpl", { region = local.region, lambda_arn = module.create_keycloak_users_api_lambda.create_keycloak_users_api_lambda_arn, auth_url = local.keycloak_auth_url })
+  body_template                    = var.keycloak_users_api_use_placeholder_body ? templatefile("${path.module}/templates/api_gateway/create_keycloak_users_placeholder.json.tpl", { api_name = "CreateKeycloakUsersApi" }) : templatefile("${path.module}/templates/api_gateway/create_keycloak_users.json.tpl", { region = local.region, lambda_arn = module.create_keycloak_users_api_lambda.create_keycloak_users_api_lambda_arn, auth_url = local.keycloak_auth_url })
   environment                      = local.environment
   api_name                         = "CreateKeycloakUsersApi"
   common_tags                      = local.common_tags
