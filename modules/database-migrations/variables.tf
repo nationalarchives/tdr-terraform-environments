@@ -10,5 +10,5 @@ variable "runtime" {
 }
 variable "bucket_name" {
   description = "Database migrations bucket name"
-  type = string
+  type        = string
 }
