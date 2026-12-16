@@ -8,3 +8,7 @@ variable "runtime" {
   description = "Java runtime versions used by Lambda functions"
   type        = string
 }
+variable "bucket_name" {
+  description = "Database migrations bucket name"
+  type        = string
+}

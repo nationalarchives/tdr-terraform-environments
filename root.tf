@@ -50,6 +50,7 @@ module "database_migrations" {
   common_tags     = local.common_tags
   db_url          = module.consignment_api_database.database_url
   db_instance_id  = module.consignment_api_database.resource_id
+  bucket_name     = local.database_migrations_bucket_name
 }
 
 module "consignment_api" {
