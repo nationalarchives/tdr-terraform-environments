@@ -146,6 +146,10 @@ locals {
   // s3 upload bucket encryption
   upload_dirty_s3_encryption_key_arn = module.s3_upload_kms_key.kms_key_arn
   upload_dirty_bucket_key_enabled    = true
+
+  // surfacing the bucket name here
+  database_migrations_bucket_name = "tdr-database-migrations"
+
   // event bus hosted on tre environments
   da_event_bus_arn     = module.tre_configuration.terraform_config[local.tre_environment]["da_eventbus"]
   da_event_bus_kms_key = module.tre_configuration.terraform_config["${local.tre_environment}_da_eventbus_kms_arn"]

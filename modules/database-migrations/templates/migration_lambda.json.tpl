@@ -17,8 +17,8 @@
         "logs:PutLogEvents"
       ],
       "Resource": [
-        "arn:aws:s3:::tdr-database-migrations/*",
-        "arn:aws:s3:::tdr-database-migrations",
+        "arn:aws:s3:::${bucket_name}/*",
+        "arn:aws:s3:::${bucket_name}",
         "${log_group_arn}"
       ]
     },
