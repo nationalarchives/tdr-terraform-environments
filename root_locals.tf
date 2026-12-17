@@ -163,8 +163,8 @@ locals {
   flat_format_bucket_name          = "tdr-export-${local.environment}"
   flat_format_judgment_bucket_name = "tdr-export-judgment-${local.environment}"
 
-  upload_files_cloudfront_dirty_bucket_name = "${var.project}-upload-files-cloudfront-dirty-${local.environment}"
-  upload_files_quarantine_bucket_name       = "${var.project}-upload-files-quarantine-${local.environment}"
+  upload_files_cloudfront_dirty_bucket_name = "${var.project}-${local.bucket_functions.upload_files_cloudfront_dirty}-${local.environment}"
+  upload_files_quarantine_bucket_name       = "${var.project}-${local.bucket_functions.upload_files_quarantine}-${local.environment}"
   upload_files_bucket_name                  = "${var.project}-upload-files-${local.environment}"
 
   account_regional_suffix = "-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}-an"
@@ -230,8 +230,6 @@ locals {
   s3_put_request_header_if_none_match_parameter = "/${local.environment}/s3_put_request/header/if_none_match"
 
   waf_alb_target_groups = [module.keycloak_tdr_alb.alb_arn, module.consignment_api_alb.alb_arn, module.frontend_alb.alb_arn, module.transfer_service_tdr_alb[0].alb_arn]
-
-  athena_metadata_checks_database_name = "athena-tdr-metadata-checks-${local.environment}"
 
   metadata_version_override = local.environment == "prod" ? "" : "TDRD-1891-"
 
