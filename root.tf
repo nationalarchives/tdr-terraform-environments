@@ -763,6 +763,11 @@ module "athena" {
   function    = "security_logs"
   bucket      = module.athena_s3.s3_bucket_id
   environment = local.environment
+
+  alb_log_bucket_name                           = module.alb_logs_s3.s3_bucket_name
+  cloudtrail_logs_bucket_name                   = local.cloudtrail_logs_bucket_name
+  upload_files_cloudfront_dirty_bucket_name     = module.upload_file_cloudfront_dirty_s3.s3_bucket_name
+  upload_files_cloudfront_dirty_log_bucket_name = module.upload_file_cloudfront_dirty_s3.s3_log_bucket_name
   queries = [
     "create_table_transfer_service_alb_logs",
     "create_table_consignmentapi_alb_logs",
