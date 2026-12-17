@@ -17,10 +17,10 @@
       ],
       "Effect": "Allow",
       "Resource": [
-        "arn:aws:s3:::tdr-consignment-export-${environment}/*",
-        "arn:aws:s3:::tdr-consignment-export-${environment}",
-        "arn:aws:s3:::tdr-export-${environment}/*",
-        "arn:aws:s3:::tdr-export-${environment}"
+        "arn:aws:s3:::${consignment_export_bucket_name}/*",
+        "arn:aws:s3:::${consignment_export_bucket_name}",
+        "arn:aws:s3:::${export_bucket_name}/*",
+        "arn:aws:s3:::${export_bucket_name}"
       ]
     }
   ],

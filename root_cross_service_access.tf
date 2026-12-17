@@ -10,7 +10,8 @@ module "aws_sso_da_business_analyst_policy" {
   name   = "AWSSSO_DABusinessAnalyst"
   tags   = local.common_tags
   policy_string = templatefile("./templates/iam_policy/aws_sso_da_business_analyst_policy.json.tpl", {
-    environment         = local.environment
-    kms_bucket_key_arns = jsonencode([module.s3_external_kms_key.kms_key_arn])
+    consignment_export_bucket_name = module.export_bucket.s3_bucket_name
+    export_bucket_name             = module.flat_format_export_bucket.s3_bucket_name
+    kms_bucket_key_arns            = jsonencode([module.s3_external_kms_key.kms_key_arn])
   })
 }

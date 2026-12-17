@@ -146,6 +146,9 @@ locals {
   // surfacing the bucket name here
   database_migrations_bucket_name = "tdr-database-migrations"
 
+  // organisation CloudTrail bucket, managed outside this project
+  cloudtrail_logs_bucket_name = "tna-cloudtrail-logs"
+
   // event bus hosted on tre environments
   da_event_bus_arn     = module.tre_configuration.terraform_config[local.tre_environment]["da_eventbus"]
   da_event_bus_kms_key = module.tre_configuration.terraform_config["${local.tre_environment}_da_eventbus_kms_arn"]
