@@ -158,7 +158,7 @@ module "upload_bucket" {
 module "upload_bucket_quarantine" {
   source                         = "./tdr-terraform-modules/s3"
   project                        = var.project
-  function                       = "upload-files-quarantine"
+  function                       = local.bucket_functions.upload_files_quarantine
   bucket_key_enabled             = local.internal_bucket_key_enabled
   kms_key_id                     = local.internal_s3_encryption_key_arn
   common_tags                    = local.common_tags
@@ -213,7 +213,7 @@ module "cloudfront_waf_prod" {
 module "upload_file_cloudfront_dirty_s3" {
   source                         = "./tdr-terraform-modules/s3"
   project                        = var.project
-  function                       = "upload-files-cloudfront-dirty"
+  function                       = local.bucket_functions.upload_files_cloudfront_dirty
   bucket_key_enabled             = local.upload_dirty_bucket_key_enabled
   kms_key_id                     = local.upload_dirty_s3_encryption_key_arn
   common_tags                    = local.common_tags
@@ -680,7 +680,7 @@ module "export_bucket" {
 module "export_bucket_judgment" {
   source                         = "./tdr-terraform-modules/s3"
   project                        = var.project
-  function                       = "consignment-export-judgment"
+  function                       = local.bucket_functions.consignment_export_judgment
   common_tags                    = local.common_tags
   kms_key_id                     = module.s3_external_kms_key.kms_key_arn
   bucket_key_enabled             = true
@@ -907,7 +907,7 @@ moved {
 module "create_bulk_users_bucket" {
   source                         = "./tdr-terraform-modules/s3"
   common_tags                    = local.common_tags
-  function                       = "create-bulk-keycloak-users"
+  function                       = local.bucket_functions.create_bulk_keycloak_users
   project                        = var.project
   lambda_notification            = true
   lambda_arn                     = module.create_keycloak_users_s3_lambda.create_keycloak_users_s3_lambda_arn
@@ -975,7 +975,7 @@ module "shield_response_team_role" {
 module "shield_response_s3_bucket" {
   source                         = "./tdr-terraform-modules/s3"
   common_tags                    = local.common_tags
-  function                       = "shield-team-information"
+  function                       = local.bucket_functions.shield_team_information
   project                        = var.project
   use_account_regional_namespace = var.create_account_regional_buckets
 }
