@@ -170,10 +170,6 @@ locals {
   flat_format_bucket_name          = "tdr-export-${local.environment}"
   flat_format_judgment_bucket_name = "tdr-export-judgment-${local.environment}"
 
-  upload_files_cloudfront_dirty_bucket_name = "${var.project}-${local.bucket_functions.upload_files_cloudfront_dirty}-${local.environment}"
-  upload_files_quarantine_bucket_name       = "${var.project}-${local.bucket_functions.upload_files_quarantine}-${local.environment}"
-  upload_files_bucket_name                  = "${var.project}-upload-files-${local.environment}"
-
   account_regional_suffix = "-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}-an"
 
   namespaced_flat_format_bucket_name          = var.create_account_regional_buckets ? "${local.flat_format_bucket_name}${local.account_regional_suffix}" : local.flat_format_bucket_name
