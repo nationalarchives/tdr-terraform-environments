@@ -322,15 +322,16 @@ module "frontend_certificate" {
 # The frontend uses the network interface IPs which are created for this load balancer.
 # If any changes are made to this load balancer which will cause a redeploy then the front end will also need to be deployed.
 module "frontend_alb" {
-  source                = "./tdr-terraform-modules/alb"
-  project               = var.project
-  function              = "frontend"
-  environment           = local.environment
-  alb_log_bucket        = module.alb_logs_s3.s3_bucket_id
-  alb_security_group_id = module.frontend.alb_security_group_id
-  alb_target_group_port = 9000
-  alb_target_type       = "ip"
-  certificate_arn       = module.frontend_certificate.certificate_arn
+  source                    = "./tdr-terraform-modules/alb"
+  project                   = var.project
+  function                  = "frontend"
+  environment               = local.environment
+  alb_log_bucket            = module.alb_logs_s3.s3_bucket_id
+  alb_security_group_id     = module.frontend.alb_security_group_id
+  alb_target_group_port     = 9000
+  alb_target_group_protocol = "HTTPS"
+  alb_target_type           = "ip"
+  certificate_arn           = module.frontend_certificate.certificate_arn
   # The front end returns 308 for any non https requests and the health checks are not https. The play app needs to be running to return 308 so this still works as a health check.
   health_check_matcher = "308"
   health_check_path    = ""
