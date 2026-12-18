@@ -436,8 +436,10 @@ module "api_gateway_account" {
 }
 
 module "signed_cookies_api" {
-  source   = "./tdr-terraform-modules/apigateway"
-  api_name = "SignedCookiesAPI"
+  source               = "./tdr-terraform-modules/apigateway"
+  api_name             = "SignedCookiesAPI"
+  security_policy      = "SecurityPolicy_TLS13_2025_EDGE"
+  endpoint_access_mode = "STRICT"
   api_definition = templatefile("./templates/api_gateway/sign_cookies_api.json.tpl", {
     lambda_arn       = module.signed_cookies_lambda.signed_cookies_arn,
     upload_cors_urls = module.frontend.frontend_url
