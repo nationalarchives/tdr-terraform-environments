@@ -240,6 +240,7 @@ module "upload_file_cloudfront_logs" {
   access_logs                    = false
   lifecycle_rules                = local.bucket_logs_lifecycle_rules
   use_account_regional_namespace = var.create_account_regional_buckets
+  bucket_owner_preferred         = true
 }
 
 module "cloudfront_upload" {
