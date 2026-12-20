@@ -875,10 +875,10 @@ module "inactive_keycloak_users_lambda" {
 }
 
 module "disable_inactive_judgment_users_scheduled_event" {
-  source                  = "./da-terraform-modules/cloudwatch_events"
-  rule_description        = "Scheduled event to disable inactive judgment Keycloak users"
-  schedule                = "cron(0 0 L * ? *)"
-  rule_name               = "disable-inactive-judgment-keycloak-users"
+  source           = "./da-terraform-modules/cloudwatch_events"
+  rule_description = "Scheduled event to disable inactive judgment Keycloak users"
+  schedule         = "cron(0 0 L * ? *)"
+  rule_name        = "disable-inactive-judgment-keycloak-users"
   event_target_arns = {
     inactive_keycloak_users_lambda_target = module.inactive_keycloak_users_lambda.lambda_arn
   }
