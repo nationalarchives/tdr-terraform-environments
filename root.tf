@@ -77,6 +77,7 @@ module "consignment_api" {
   da_reference_generator_url     = local.da_reference_generator_url
   da_reference_generator_limit   = local.da_reference_generator_limit
   aws_guardduty_ecr_arn          = local.aws_guardduty_ecr_arn
+  depends_on                     = [module.management_account_ssm_parameter]
 }
 
 module "frontend" {
@@ -126,6 +127,7 @@ module "frontend" {
   capacity_limit_max_individual_file_size_mb = local.capacity_limit_max_individual_file_size_mb
   capacity_limit_max_number_records          = local.capacity_limit_max_number_records
   capacity_limit_max_transfer_size_mb        = local.capacity_limit_max_transfer_size_mb
+  depends_on                                 = [module.management_account_ssm_parameter]
 }
 
 module "alb_logs_s3" {
@@ -418,6 +420,7 @@ module "create_db_users_lambda" {
   cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
   lambda_name                      = "create-db-users"
   database_name                    = "consignmentapi"
+  depends_on                       = [module.management_account_ssm_parameter]
 }
 
 module "service_unavailable_lambda" {
@@ -428,6 +431,7 @@ module "service_unavailable_lambda" {
   vpc_id                           = module.shared_vpc.vpc_id
   private_subnet_ids               = module.shared_vpc.private_backend_checks_subnets
   cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  depends_on                       = [module.management_account_ssm_parameter]
 }
 
 module "api_gateway_account" {
@@ -467,6 +471,7 @@ module "signed_cookies_lambda" {
   environment_full                   = local.environment_full_name
   user_session_timeout_mins          = local.user_session_timeout_mins
   cloudwatch_log_retention_in_days   = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  depends_on                         = [module.management_account_ssm_parameter]
 }
 
 module "export_status_update_lambda" {
@@ -483,6 +488,7 @@ module "export_status_update_lambda" {
   api_url                           = "${module.consignment_api.api_url}/graphql"
   backend_checks_client_secret_path = local.keycloak_backend_checks_secret_name
   cloudwatch_log_retention_in_days  = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  depends_on                        = [module.management_account_ssm_parameter]
 }
 
 module "reporting_lambda" {
@@ -503,6 +509,7 @@ module "reporting_lambda" {
   private_subnet_ids               = module.shared_vpc.private_backend_checks_subnets
   vpc_id                           = module.shared_vpc.vpc_id
   cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  depends_on                       = [module.management_account_ssm_parameter]
 }
 
 
@@ -689,6 +696,7 @@ module "notifications_topic" {
   project     = var.project
   sns_policy  = "notifications"
   kms_key_arn = module.encryption_key.kms_key_arn
+  depends_on  = [module.management_account_ssm_parameter]
 }
 
 module "notification_lambda" {
@@ -707,7 +715,7 @@ module "notification_lambda" {
     subnet_ids         = module.shared_vpc.private_backend_checks_subnets
     security_group_ids = [module.outbound_only_security_group.security_group_id]
   }
-  depends_on                       = [module.keycloak_ssm_parameters]
+  depends_on                       = [module.keycloak_ssm_parameters, module.management_account_ssm_parameter]
   cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
 }
 
@@ -799,6 +807,7 @@ module "create_keycloak_users_api_lambda" {
   private_subnet_ids               = module.shared_vpc.private_backend_checks_subnets
   keycloak_user_management_api_arn = one(module.create_keycloak_users_api[*].api_arn)
   cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  depends_on                       = [module.management_account_ssm_parameter]
 }
 
 module "create_keycloak_users_s3_lambda" {
@@ -814,6 +823,7 @@ module "create_keycloak_users_s3_lambda" {
   private_subnet_ids               = module.shared_vpc.private_backend_checks_subnets
   s3_bucket_arn                    = module.create_bulk_users_bucket.s3_bucket_arn
   cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  depends_on                       = [module.management_account_ssm_parameter]
 }
 
 module "inactive_keycloak_users_lambda" {
@@ -913,6 +923,7 @@ module "rotate_keycloak_secrets_lambda" {
   api_export_connection_name        = aws_cloudwatch_event_connection.consignment_api_export_connection.name
   api_export_connection_secret_arn  = aws_cloudwatch_event_connection.consignment_api_export_connection.secret_arn
   cloudwatch_log_retention_in_days  = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  depends_on                        = [module.management_account_ssm_parameter]
 }
 
 module "periodic_rotate_keycloak_secrets_event" {
