@@ -208,7 +208,6 @@ module "create_keycloak_db_users_lambda_new" {
   db_secrets_arn          = module.keycloak_database_instance.database_master_user_secret_arn
   kms_key_arn             = module.encryption_key.kms_key_arn
   database_security_group = module.keycloak_database_security_group.security_group_id
-  depends_on              = [module.management_account_ssm_parameter]
 }
 
 module "keycloak_route53" {
