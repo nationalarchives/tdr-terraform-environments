@@ -787,18 +787,19 @@ module "athena" {
 }
 
 module "create_keycloak_users_api_lambda" {
-  source                           = "./tdr-terraform-modules/lambda"
-  common_tags                      = local.common_tags
-  runtime                          = "java${module.global_parameters.lambda_java_runtimes["keycloak-management"]}"
-  project                          = var.project
-  user_admin_client_secret_path    = local.keycloak_user_admin_client_secret_name
-  kms_key_arn                      = module.encryption_key.kms_key_arn
-  auth_url                         = local.keycloak_auth_url
-  vpc_id                           = module.shared_vpc.vpc_id
-  lambda_create_keycloak_user_api  = true
-  private_subnet_ids               = module.shared_vpc.private_backend_checks_subnets
-  keycloak_user_management_api_arn = one(module.create_keycloak_users_api[*].api_arn)
-  cloudwatch_log_retention_in_days = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  source                                               = "./tdr-terraform-modules/lambda"
+  common_tags                                          = local.common_tags
+  runtime                                              = "java${module.global_parameters.lambda_java_runtimes["keycloak-management"]}"
+  project                                              = var.project
+  user_admin_client_secret_path                        = local.keycloak_user_admin_client_secret_name
+  kms_key_arn                                          = module.encryption_key.kms_key_arn
+  auth_url                                             = local.keycloak_auth_url
+  vpc_id                                               = module.shared_vpc.vpc_id
+  lambda_create_keycloak_user_api                      = true
+  private_subnet_ids                                   = module.shared_vpc.private_backend_checks_subnets
+  keycloak_user_management_api_arn                     = one(module.create_keycloak_users_api[*].api_arn)
+  cloudwatch_log_retention_in_days                     = module.global_parameters.policy_cloudwatch_logs_retention["${local.environment}"].lambda
+  keycloak_user_management_api_grant_invoke_permission = local.create_keycloak_users_api
 }
 
 module "create_keycloak_users_s3_lambda" {
@@ -869,7 +870,7 @@ module "disable_inactive_judgment_users_scheduled_event" {
 }
 
 module "create_keycloak_users_api" {
-  count                            = local.environment != "prod" ? 1 : 0
+  count                            = local.create_keycloak_users_api ? 1 : 0
   source                           = "./tdr-terraform-modules/apigatewayv2"
   body_template                    = templatefile("${path.module}/templates/api_gateway/create_keycloak_users.json.tpl", { region = local.region, lambda_arn = module.create_keycloak_users_api_lambda.create_keycloak_users_api_lambda_arn, auth_url = local.keycloak_auth_url })
   environment                      = local.environment

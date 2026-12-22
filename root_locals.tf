@@ -95,6 +95,8 @@ locals {
   keycloak_rotate_secrets_client_secret_name     = "/${local.environment}/keycloak/rotate_secrets_client/secret"
   keycloak_db_url                                = "/${local.environment}/keycloak/instance/url"
 
+  create_keycloak_users_api = local.environment != "prod"
+
   slack_bot_token_name             = "/${local.environment}/slack/bot"
   slack_bau_webhook                = "/${local.environment}/slack/bau/webhook"
   slack_transfers_webhook          = "/${local.environment}/slack/transfers/webhook"
