@@ -135,7 +135,7 @@ module "alb_logs_s3" {
   access_logs     = false
   bucket_policy   = "alb_logging_euwest2"
   common_tags     = local.common_tags
-  lifecycle_rules = local.cloudfront_logs_lifesycle_rules
+  lifecycle_rules = local.cloudfront_logs_lifecycle_rules
 }
 
 module "upload_bucket" {
@@ -761,10 +761,10 @@ module "athena" {
   bucket      = module.athena_s3.s3_bucket_id
   environment = local.environment
   queries = [
-    "create_table_transfer_service_alb_logs",
-    "create_table_consignmentapi_alb_logs",
-    "create_table_frontend_alb_logs",
-    "create_table_keycloak_alb_logs",
+    "create_table_transfer_service_alb_access_logs",
+    "create_table_consignmentapi_alb_access_logs",
+    "create_table_frontend_alb_access_logs",
+    "create_table_keycloak_alb_access_logs",
     "create_table_tdr_cloudtrail_logs",
     "create_table_tdr_s3_upload_logs",
     "tdr_alb_client_ip_count",
@@ -782,7 +782,13 @@ module "athena" {
     "create_view_frontend_alb_4xx_errors_today_by_ip",
     "create_view_transfer_service_alb_4xx_errors_today_by_ip",
     "create_view_keycloak_alb_4xx_errors_today_by_ip",
-    "create_view_frontend_consignment_errors_today"
+    "create_view_frontend_consignment_errors_today",
+    "create_table_frontend_alb_connection_logs",
+    "create_table_consignmentapi_alb_connection_logs",
+    "create_table_keycloak_alb_connection_logs",
+    "create_table_transfer_service_alb_connection_logs",
+    "create_view_frontend_alb_tls_mix_last_14_days",
+    "create_view_frontend_alb_pqc_key_exchange_last_14_days_by_day"
   ]
 }
 

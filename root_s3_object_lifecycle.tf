@@ -79,7 +79,7 @@ locals {
       }
   }]
 
-  cloudfront_logs_lifesycle_rules = [
+  cloudfront_logs_lifecycle_rules = [
     {
       id     = "delete-cloudfront-logs-objects"
       status = "Enabled"
