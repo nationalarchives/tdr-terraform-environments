@@ -1,6 +1,6 @@
 locals {
   app_port           = 8080
-  ecr_account_number = var.environment == "sbox" ? data.aws_caller_identity.current.account_id : data.aws_ssm_parameter.mgmt_account_number.value
+  ecr_account_number = var.environment == "sbox" ? data.aws_caller_identity.current.account_id : var.management_account
   cpu                = var.environment == "intg" ? "1024" : "2048"
   memory             = var.environment == "intg" ? "2048" : "6144"
 
@@ -137,10 +137,6 @@ resource "aws_iam_policy" "consignment_api_ecs_execution" {
   name   = "${var.app_name}_ecs_execution_policy_${var.environment}"
   path   = "/"
   policy = data.aws_iam_policy_document.consignment_api_ecs_execution.json
-}
-
-data "aws_ssm_parameter" "mgmt_account_number" {
-  name = "/mgmt/management_account"
 }
 
 data "aws_iam_policy_document" "consignment_api_ecs_execution" {

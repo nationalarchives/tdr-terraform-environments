@@ -55,3 +55,7 @@ variable "aws_backup_tag" {
   description = "Tag to mark resource to be backed up"
   default     = null
 }
+
+variable "management_account" {
+  type = string
+}
