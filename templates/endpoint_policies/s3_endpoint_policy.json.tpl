@@ -8,7 +8,7 @@
         "s3:GetObject",
         "s3:GetObjectTagging"
       ],
-      "Resource": "arn:aws:s3:::tdr-upload-files-cloudfront-dirty-${environment}/*",
+      "Resource": "arn:aws:s3:::${dirty_upload_bucket_name}/*",
       "Condition": {
         "ArnEquals": {
           "aws:PrincipalArn": [
