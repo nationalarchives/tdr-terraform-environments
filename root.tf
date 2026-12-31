@@ -78,6 +78,7 @@ module "consignment_api" {
   da_reference_generator_url     = local.da_reference_generator_url
   da_reference_generator_limit   = local.da_reference_generator_limit
   aws_guardduty_ecr_arn          = local.aws_guardduty_ecr_arn
+  management_account             = data.aws_ssm_parameter.mgmt_account_number.value
 }
 
 module "frontend" {
@@ -123,6 +124,7 @@ module "frontend" {
   enable_otel                      = false
   elasticache_engine               = "valkey"
   elasticache_engine_version       = "8.2"
+  management_account               = data.aws_ssm_parameter.mgmt_account_number.value
 
   capacity_limit_max_individual_file_size_mb = local.capacity_limit_max_individual_file_size_mb
   capacity_limit_max_number_records          = local.capacity_limit_max_number_records

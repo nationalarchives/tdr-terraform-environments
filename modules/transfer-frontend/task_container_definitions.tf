@@ -2,7 +2,7 @@ locals {
   base_containers = var.enable_otel ? [
     {
       name         = "aws-otel-collector"
-      image        = "${data.aws_ssm_parameter.mgmt_account_number.value}.dkr.ecr.eu-west-2.amazonaws.com/aws-otel-collector:${var.environment}"
+      image        = "${var.management_account}.dkr.ecr.eu-west-2.amazonaws.com/aws-otel-collector:${var.environment}"
       cpu          = 256
       memory       = 512
       portMappings = []
@@ -49,7 +49,7 @@ locals {
 
   frontend_container = {
     name  = "frontend"
-    image = "${data.aws_ssm_parameter.mgmt_account_number.value}.dkr.ecr.eu-west-2.amazonaws.com/transfer-frontend:${var.environment}"
+    image = "${var.management_account}.dkr.ecr.eu-west-2.amazonaws.com/transfer-frontend:${var.environment}"
     cpu   = 0
     entryPoint = var.enable_wiz_sensor ? [
       "/opt/wiz/sensor/wiz-sensor",

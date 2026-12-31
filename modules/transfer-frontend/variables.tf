@@ -127,3 +127,6 @@ variable "capacity_limit_max_transfer_size_mb" {
 
 variable "block_connector_sharepoint_pages" {}
 
+variable "management_account" {
+  type = string
+}

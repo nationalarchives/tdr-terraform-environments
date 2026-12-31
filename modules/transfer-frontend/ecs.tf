@@ -283,11 +283,6 @@ resource "aws_iam_role_policy_attachment" "frontend_internal_s3_buckets" {
   policy_arn = aws_iam_policy.frontend_internal_s3_buckets.arn
 }
 
-
-data "aws_ssm_parameter" "mgmt_account_number" {
-  name = "/mgmt/management_account"
-}
-
 data "aws_iam_policy_document" "frontend_ecs_execution" {
   statement {
     actions = [
@@ -300,13 +295,13 @@ data "aws_iam_policy_document" "frontend_ecs_execution" {
     resources = concat(
       [
         "${aws_cloudwatch_log_group.frontend_log_group.arn}:*",
-        "arn:aws:ecr:eu-west-2:${data.aws_ssm_parameter.mgmt_account_number.value}:repository/transfer-frontend",
+        "arn:aws:ecr:eu-west-2:${var.management_account}:repository/transfer-frontend",
         "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/events/ecs-task-events-${var.environment}:*",
         var.aws_guardduty_ecr_arn
       ],
       var.enable_otel ? [
         "${aws_cloudwatch_log_group.aws-otel-collector[0].arn}:*",
-        "arn:aws:ecr:eu-west-2:${data.aws_ssm_parameter.mgmt_account_number.value}:repository/aws-otel-collector",
+        "arn:aws:ecr:eu-west-2:${var.management_account}:repository/aws-otel-collector",
         "arn:aws:logs:eu-west-2:${data.aws_caller_identity.current.account_id}:log-group:/aws/ecs/application/metrics:log-stream:otel-stream-*"
       ] : []
     )
