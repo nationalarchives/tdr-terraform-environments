@@ -39,5 +39,5 @@ variable "bucket_logs_lifecycle_rules" {
 variable "create_account_regional_buckets" {
   description = "Create account regional buckets"
   type        = bool
-  default     = true
+  default     = false
 }
