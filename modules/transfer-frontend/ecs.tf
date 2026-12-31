@@ -271,10 +271,12 @@ resource "aws_iam_policy" "frontend_internal_s3_buckets" {
   name = "TDRFrontendEcsInternalS3Buckets${title(var.environment)}"
   policy = templatefile(
     "modules/transfer-frontend/templates/internal_s3_buckets_policy.json.tpl", {
-      environment         = var.environment,
-      titleEnvironment    = title(var.environment),
-      account             = data.aws_caller_identity.current.account_id,
-      kms_bucket_key_arns = var.internal_s3_kms_keys
+      environment                 = var.environment,
+      titleEnvironment            = title(var.environment),
+      account                     = data.aws_caller_identity.current.account_id,
+      kms_bucket_key_arns         = var.internal_s3_kms_keys
+      draft_metadata_bucket_name  = var.draft_metadata_s3_bucket_name
+      transfer_errors_bucket_name = var.transfer_errors_s3_bucket_name
   })
 }
 
