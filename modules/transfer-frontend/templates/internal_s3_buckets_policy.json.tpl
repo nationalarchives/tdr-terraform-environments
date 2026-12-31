@@ -18,8 +18,8 @@
       ],
       "Effect": "Allow",
       "Resource": [
-        "arn:aws:s3:::tdr-draft-metadata-${environment}/*",
-        "arn:aws:s3:::tdr-draft-metadata-${environment}"
+        "arn:aws:s3:::${draft_metadata_bucket_name}/*",
+        "arn:aws:s3:::${draft_metadata_bucket_name}"
       ]
     },
     {
@@ -31,8 +31,8 @@
       ],
       "Effect": "Allow",
       "Resource": [
-        "arn:aws:s3:::tdr-transfer-errors-${environment}",
-        "arn:aws:s3:::tdr-transfer-errors-${environment}/*"
+        "arn:aws:s3:::${transfer_errors_bucket_name}",
+        "arn:aws:s3:::${transfer_errors_bucket_name}/*"
       ]
     }
   ],
