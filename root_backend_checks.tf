@@ -239,7 +239,7 @@ resource "aws_iam_role_policy" "s3files_file_checks" {
           "s3:ListBucket",
           "s3:ListBucketVersions"
         ]
-        Resource = "arn:aws:s3:::${module.upload_file_cloudfront_dirty_s3.s3_bucket_name}"
+        Resource = module.upload_file_cloudfront_dirty_s3.s3_bucket_arn
         Condition = {
           StringEquals = {
             "aws:ResourceAccount" = data.aws_caller_identity.current.account_id
@@ -256,7 +256,7 @@ resource "aws_iam_role_policy" "s3files_file_checks" {
           "s3:List*",
           "s3:PutObject*"
         ]
-        Resource = "arn:aws:s3:::${module.upload_file_cloudfront_dirty_s3.s3_bucket_name}/*"
+        Resource = "${module.upload_file_cloudfront_dirty_s3.s3_bucket_arn}/*"
         Condition = {
           StringEquals = {
             "aws:ResourceAccount" = data.aws_caller_identity.current.account_id
@@ -278,8 +278,8 @@ resource "aws_iam_role_policy" "s3files_file_checks" {
           StringLike = {
             "kms:ViaService" = "s3.eu-west-2.amazonaws.com"
             "kms:EncryptionContext:aws:s3:arn" = [
-              "arn:aws:s3:::${module.upload_file_cloudfront_dirty_s3.s3_bucket_name}",
-              "arn:aws:s3:::${module.upload_file_cloudfront_dirty_s3.s3_bucket_name}/*"
+              module.upload_file_cloudfront_dirty_s3.s3_bucket_arn,
+              "${module.upload_file_cloudfront_dirty_s3.s3_bucket_arn}/*"
             ]
           }
         }
@@ -351,7 +351,7 @@ resource "aws_s3_bucket_notification" "upload_file_cloudfront_dirty_eventbridge"
 }
 
 resource "aws_s3files_file_system" "file_checks_s3_files" {
-  bucket   = "arn:aws:s3:::${module.upload_file_cloudfront_dirty_s3.s3_bucket_name}"
+  bucket   = module.upload_file_cloudfront_dirty_s3.s3_bucket_arn
   role_arn = aws_iam_role.s3files_file_checks.arn
   tags     = local.common_tags
 
